@@ -2,10 +2,10 @@ import random
 
 inventory = {}
 shop = {
-    "galdan sword": {"cost": 30, "attack boost": 5, "spell boost": 0, "heal boost": 0, "instant heal": 0},
-    "the wand of allago": {"cost": 30, "attack boost": 0, "spell boost": 5, "heal boost": 0, "instant heal": 0},
-    "potion of allago": {"cost": 20, "attack boost": 0, "spell boost": 0, "heal boost": 5, "instant heal": 0},
-    "bandages": {"cost": 5, "attack boost": 0, "spell boost": 0, "heal boost": 0, "instant heal": 5}
+    "1": {"cost": 30, "attack boost": 5, "spell boost": 0, "heal boost": 0, "instant heal": 0},
+    "2": {"cost": 30, "attack boost": 0, "spell boost": 5, "heal boost": 0, "instant heal": 0},
+    "3": {"cost": 20, "attack boost": 0, "spell boost": 0, "heal boost": 5, "instant heal": 0},
+    "4": {"cost": 5, "attack boost": 0, "spell boost": 0, "heal boost": 0, "instant heal": 5}
 }
 
 def introduction():
@@ -27,12 +27,12 @@ def questions(name):
 days = 0
 
 def activities(activity, stats, health, monsters, money, hunting):
-    if activity == "sleep" or "1":
+    if activity == "sleep" or activity == "1":
         global days
         days += 1
         health += stats["Heal"]
         print(f"\nNew Day\nDay count = {days}")
-    elif activity == "hunt" or "2":
+    elif activity == "hunt" or activity == "2":
         if hunting <= 5:
             hunting += 1
             creatures = ["goblin", "goblin", "goblin", "goblin", "goblin king"]
@@ -82,7 +82,7 @@ def activities(activity, stats, health, monsters, money, hunting):
                     print(f"\nYou abbandoned your fight with the {monster}.\nYou have {health} health left.\n")
         else:
             print("You have been out hunting too many times and are worn out.\nYou can still buy and sell things\nIf you would like to go hunting again, please sleep.\n")
-    elif activity == "sell" or "4":
+    elif activity == "sell" or activity == "4":
         print(f"\nYou have ${money}")
         while not inventory == {}:
             selling = input(f"\nYou have {inventory} in your inventory.\nWhat would you like to sell?\nPut quit if you would like to go back\n").strip().lower()
@@ -98,7 +98,7 @@ def activities(activity, stats, health, monsters, money, hunting):
             del inventory[selling]
             print(f"\nYou have ${money}")
         print("\nNothing left to sell")
-    elif activity == "buy" or "3":
+    elif activity == "buy" or activity == "3":
         while money > 0:
             print(f"\nYou have ${money}\nYou can buy:\n1. galdan sword for $30\n2. wand of allago for $30\n3. potion of allago for $20\n4. bandages for $5\nPut quit to leave\n")
             buying = input("What would you like to buy?\n").strip().lower()
@@ -111,8 +111,8 @@ def activities(activity, stats, health, monsters, money, hunting):
             item = shop[buying]
             if money >= item["cost"]:
                 money -= item["cost"]
-                if buying == "bandages":
-                    health += 5
+                if buying == "4":
+                    health += stats["Heal"]
                     print(f"You now have {health} health")
                 else:
                     stats["Attack"] += item["attack boost"]
@@ -132,9 +132,8 @@ strengths = {
     "Bard": {"Attack": 5, "Spell": 10, "Heal": 15},
 }
 
-# Attack should be 10
 monsters = {
-    "goblin": {"Attack": 20, "Health1": 40, "Health2": 50, "Item": "goblin skull", "Item Worth": 10},
+    "goblin": {"Attack": 10, "Health1": 40, "Health2": 50, "Item": "goblin skull", "Item Worth": 10},
     "goblin king": {"Attack": 20, "Health1": 50, "Health2": 70, "Item": "king goblin skull", "Item Worth": 25}
 }
 
