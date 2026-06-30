@@ -19,8 +19,8 @@ def introduction():
     return status.title(), name
 
 def questions(name):
-    answer = input(f"\nWhat would you like to do {name}?\nWould you like to:\n1. Sleep\n2. Hunt\n3. Buy\n4. Sell?\n").strip().lower()
-    while not answer in ["sleep", "hunt", "buy", "sell", "1", "2", "3", "4"]:
+    answer = input(f"\nWhat would you like to do {name}?\nWould you like to:\n1. Sleep\n2. Hunt\n3. Buy\n4. Sell?\n\nType quit to leave\n").strip().lower()
+    while not answer in ["sleep", "hunt", "buy", "sell", "1", "2", "3", "4", "quit"]:
         answer = input("\nInvalid input.\nWould you like to:\nSleep\nHunt\nBuy\nSell?\n").strip().lower()
     return answer
 
@@ -42,26 +42,26 @@ def activities(activity, stats, health, monsters, money, hunting):
             print(f"\nFound wild {monster}.\nIt has {monstats["Health"]} health.")
             print(f"You have {health} health")
             while health > 1 and monstats["Health"] > 1: 
-                action = input("\nWould you like to:\nAttack\nSpell\nHeal\nFlee\n").strip().lower()
+                action = input("\nWould you like to:\n1. Attack\n2. Spell\n3. Heal\n4. Flee\n").strip().lower()
                 if action == "flee":
                     break
-                while not action in ["attack", "spell", "heal"]:
+                while not action in ["attack", "spell", "heal", "1", "2", "3"]:
                     action = input("\nInvalid Input\nWould you like to:\nAttack\nSpell\nHeal\nFlee\n").strip().lower()
                     if action == "flee":
                         break
                 if action == "flee":
                     break
-                if action == "attack":
+                if action == "attack" or action == "1":
                     if monstats["Health"] < 1:
                         monstats["Health"] = 0
                     monstats["Health"] -= stats["Attack"]
                     print(f"\n{monster} has {monstats["Health"]} health left")
-                elif action == "spell":
+                elif action == "spell" or action == "2":
                     if monstats["Health"] < 1:
                         monstats["Health"] = 0
                     monstats["Health"] -= stats["Spell"]
                     print(f"\n{monster} has {monstats["Health"]} health left")
-                elif action == "heal":
+                elif action == "heal" or action == "3":
                     health += stats["Heal"]
                     print(f"\nYou now have {health} health")
                 if monstats["Health"] < 1:
@@ -142,11 +142,15 @@ hunting = 0
 status, name = introduction()
 stats = strengths[status]
 money = 0
+leave = False
 print(f"\nHere are your stats: {stats}")
 
-while days < 10:
+while True:
     activity = questions(name)
+    if activity == "quit":
+        break
     health, money, stats, hunting = activities(activity, stats, health, monsters, money, hunting)
     if health < 1:
-        print("You are dead...")
+        print("You are dead...\n")
         break
+print("\nThank you for playing my game!")
