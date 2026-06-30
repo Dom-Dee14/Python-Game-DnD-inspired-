@@ -132,8 +132,9 @@ strengths = {
     "Bard": {"Attack": 5, "Spell": 10, "Heal": 15},
 }
 
+# Attack should be 10
 monsters = {
-    "goblin": {"Attack": 10, "Health1": 40, "Health2": 50, "Item": "goblin skull", "Item Worth": 10},
+    "goblin": {"Attack": 20, "Health1": 40, "Health2": 50, "Item": "goblin skull", "Item Worth": 10},
     "goblin king": {"Attack": 20, "Health1": 50, "Health2": 70, "Item": "king goblin skull", "Item Worth": 25}
 }
 
