@@ -28,10 +28,14 @@ days = 0
 
 def activities(activity, stats, health, monsters, money, hunting):
     if activity == "sleep" or activity == "1":
-        global days
-        days += 1
-        health += stats["Heal"]
-        print(f"\nNew Day\nDay count = {days}")
+        if not hunting == 0:
+            global days
+            days += 1
+            health += stats["Heal"]
+            hunting = 0
+            print(f"\nNew Day\nDay count = {days}")
+        else:
+            print(f"\nWhy don't you go hunting today?\n")
     elif activity == "hunt" or activity == "2":
         if hunting <= 5:
             hunting += 1
@@ -45,9 +49,9 @@ def activities(activity, stats, health, monsters, money, hunting):
                 action = input("\nWould you like to:\n1. Attack\n2. Spell\n3. Heal\n4. Flee\n").strip().lower()
                 if action == "flee":
                     break
-                while not action in ["attack", "spell", "heal", "1", "2", "3"]:
+                while not action in ["attack", "spell", "heal", "flee", "1", "2", "3", "4"]:
                     action = input("\nInvalid Input\nWould you like to:\nAttack\nSpell\nHeal\nFlee\n").strip().lower()
-                    if action == "flee":
+                    if action == "flee" or action == "4":
                         break
                 if action == "flee":
                     break
@@ -83,13 +87,16 @@ def activities(activity, stats, health, monsters, money, hunting):
         else:
             print("You have been out hunting too many times and are worn out.\nYou can still buy and sell things\nIf you would like to go hunting again, please sleep.\n")
     elif activity == "sell" or activity == "4":
+        items = []
+        for i, item in enumerate(inventory, start=1):
+            items.append(f"{i}. {item} (${inventory[item]})")
         print(f"\nYou have ${money}")
         while not inventory == {}:
-            selling = input(f"\nYou have {inventory} in your inventory.\nWhat would you like to sell?\nPut quit if you would like to go back\n").strip().lower()
+            selling = input(f"\nYou have {items} in your inventory.\nWhat would you like to sell?\nPut quit if you would like to go back\n").strip().lower()
             if selling == "quit":
                 break
-            while not selling in inventory:
-                selling = input(f"\nInvalid\nYou have {inventory} in your inventory.\nWhat would you like to sell?\nPut quit if you would like to go back\n").strip().lower()
+            while not selling in inventory or not selling in [len.inventory]:
+                selling = input(f"\nInvalid\nYou have {items} in your inventory.\nWhat would you like to sell?\nPut quit if you would like to go back\n").strip().lower()
                 if selling == "quit":
                     break
             if selling == "quit":
