@@ -90,19 +90,22 @@ def activities(activity, stats, health, monsters, money, hunting):
         items = []
         for i, item in enumerate(inventory, start=1):
             items.append(f"{i}. {item} (${inventory[item]})")
+        item_names = list(inventory.keys())
         print(f"\nYou have ${money}")
         while not inventory == {}:
-            selling = input(f"\nYou have {items} in your inventory.\nWhat would you like to sell?\nPut quit if you would like to go back\n").strip().lower()
+            item_names = list(inventory.keys())
+            selling = input(f"\n{'\n'.join(items)}\nWhat would you like to sell?\nPut quit if you would like to go back\n").strip().lower()
             if selling == "quit":
                 break
-            while not selling in inventory or not selling in [len.inventory]:
+            while not selling.isdigit() or not int(selling) in range(1, len(item_names) + 1):
                 selling = input(f"\nInvalid\nYou have {items} in your inventory.\nWhat would you like to sell?\nPut quit if you would like to go back\n").strip().lower()
                 if selling == "quit":
                     break
             if selling == "quit":
                 break
-            money += inventory[selling]
-            del inventory[selling]
+            item = item_names[int(selling) - 1]
+            money += inventory[item]
+            del inventory[item]
             print(f"\nYou have ${money}")
         print("\nNothing left to sell")
     elif activity == "buy" or activity == "3":
