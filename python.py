@@ -26,7 +26,7 @@ def questions(name):
 
 days = 0
 
-def activities(activity, stats, health, monsters, money, hunting):
+def activities(activity, stats, health, monsters, money, hunting, spell_count):
     if activity == "sleep" or activity == "1":
         if not hunting == 0:
             global days
@@ -39,11 +39,11 @@ def activities(activity, stats, health, monsters, money, hunting):
     elif activity == "hunt" or activity == "2":
         if hunting <= 5:
             hunting += 1
-            creatures = ["goblin", "goblin", "goblin", "goblin", "goblin king"]
+            creatures = ["goblin", "goblin", "goblin", "goblin", "goblin", "goblin", "goblin king"]
             monster = random.choice(creatures)
             monstats = monsters[monster].copy()
             monstats["Health"] = random.randint(monstats["Health1"], monstats["Health2"])
-            print(f"\nFound wild {monster}.\nIt has {monstats["Health"]} health.")
+            print(f"\nFound wild {monster}.\nIt has {monstats['Health']} health.")
             print(f"You have {health} health")
             while health > 1 and monstats["Health"] > 1: 
                 action = input("\nWould you like to:\n1. Attack\n2. Spell\n3. Heal\n4. Flee\n").strip().lower()
@@ -53,29 +53,33 @@ def activities(activity, stats, health, monsters, money, hunting):
                     action = input("\nInvalid Input\nWould you like to:\nAttack\nSpell\nHeal\nFlee\n").strip().lower()
                     if action == "flee" or action == "4":
                         break
-                if action == "flee":
+                if action == "flee" or action == "4":
                     break
                 if action == "attack" or action == "1":
                     if monstats["Health"] < 1:
                         monstats["Health"] = 0
                     monstats["Health"] -= stats["Attack"]
-                    print(f"\n{monster} has {monstats["Health"]} health left")
+                    print(f"\n{monster} has {monstats['Health']} health left")
                 elif action == "spell" or action == "2":
+                    if spell_count < 2:
+                        spell_count += 1
+                        monstats["Health"] -= stats["Spell"]
+                    else:
+                        print("\nToo many spells cast\n")
+                        continue
                     if monstats["Health"] < 1:
                         monstats["Health"] = 0
-                    monstats["Health"] -= stats["Spell"]
-                    print(f"\n{monster} has {monstats["Health"]} health left")
+                    print(f"\n{monster} has {monstats['Health']} health left")
                 elif action == "heal" or action == "3":
                     health += stats["Heal"]
                     print(f"\nYou now have {health} health")
                 if monstats["Health"] < 1:
                     monstats["Health"] = 0
-                    break
                 health -= monstats["Attack"]
                 print(f"\nThe {monster} attacks you")
                 print(f"You have {health} health left")
             if monstats["Health"] < 1:
-                print(f"You succesfully defeated a {monster} and gained a {monstats["Item"]} worth ${monstats["Item Worth"]}.")
+                print(f"You succesfully defeated a {monster} and gained a {monstats['Item']} worth ${monstats['Item Worth']}.")
                 if monstats["Item"] in inventory:
                     inventory[monstats["Item"]] += monstats["Item Worth"]
                 else:
@@ -87,27 +91,29 @@ def activities(activity, stats, health, monsters, money, hunting):
         else:
             print("You have been out hunting too many times and are worn out.\nYou can still buy and sell things\nIf you would like to go hunting again, please sleep.\n")
     elif activity == "sell" or activity == "4":
-        items = []
-        for i, item in enumerate(inventory, start=1):
-            items.append(f"{i}. {item} (${inventory[item]})")
         item_names = list(inventory.keys())
         print(f"\nYou have ${money}")
-        while not inventory == {}:
+        while inventory:
             item_names = list(inventory.keys())
-            selling = input(f"\n{'\n'.join(items)}\nWhat would you like to sell?\nPut quit if you would like to go back\n").strip().lower()
+            print("\nInventory:")
+            for i, item in enumerate(item_names, start=1):
+                print(f"{i}. {item} (${inventory[item]})")
+            selling = input("\nChoose an item number to sell (or type quit):\n").strip().lower()
             if selling == "quit":
                 break
-            while not selling.isdigit() or not int(selling) in range(1, len(item_names) + 1):
-                selling = input(f"\nInvalid\nYou have {items} in your inventory.\nWhat would you like to sell?\nPut quit if you would like to go back\n").strip().lower()
-                if selling == "quit":
-                    break
-            if selling == "quit":
-                break
-            item = item_names[int(selling) - 1]
+            if not selling.isdigit():
+                print("Invalid input.")
+                continue
+            selling = int(selling)
+            if selling < 1 or selling > len(item_names):
+                print("Invalid input.")
+                continue
+            item = item_names[selling - 1]
             money += inventory[item]
             del inventory[item]
-            print(f"\nYou have ${money}")
-        print("\nNothing left to sell")
+            print(f"You now have ${money}")
+            if not inventory:
+                print("\nNothing left to sell")
     elif activity == "buy" or activity == "3":
         while money > 0:
             print(f"\nYou have ${money}\nYou can buy:\n1. galdan sword for $30\n2. wand of allago for $30\n3. potion of allago for $20\n4. bandages for $5\nPut quit to leave\n")
@@ -133,18 +139,18 @@ def activities(activity, stats, health, monsters, money, hunting):
             else:
                 print("Insufficient funds")
                 break
-    return health, money, stats, hunting
+    return health, money, stats, hunting, spell_count
 
 
 strengths = {
     "Warrior": {"Attack": 15, "Spell": 5, "Heal": 10},
-    "Mage": {"Attack": 10, "Spell": 15, "Heal": 5},
+    "Mage": {"Attack": 10, "Spell": 20, "Heal": 5},
     "Bard": {"Attack": 5, "Spell": 10, "Heal": 15},
 }
 
 monsters = {
-    "goblin": {"Attack": 10, "Health1": 40, "Health2": 50, "Item": "goblin skull", "Item Worth": 10},
-    "goblin king": {"Attack": 20, "Health1": 50, "Health2": 70, "Item": "king goblin skull", "Item Worth": 25}
+    "goblin": {"Attack": 10, "Health1": 50, "Health2": 60, "Item": "goblin skull", "Item Worth": 10},
+    "goblin king": {"Attack": 20, "Health1": 60, "Health2": 70, "Item": "king goblin skull", "Item Worth": 25}
 }
 
 health = 100
@@ -153,13 +159,14 @@ status, name = introduction()
 stats = strengths[status]
 money = 0
 leave = False
+spell_count = 0
 print(f"\nHere are your stats: {stats}")
 
 while True:
     activity = questions(name)
     if activity == "quit":
         break
-    health, money, stats, hunting = activities(activity, stats, health, monsters, money, hunting)
+    health, money, stats, hunting, spell_count = activities(activity, stats, health, monsters, money, hunting, spell_count)
     if health < 1:
         print("You are dead...\n")
         break
